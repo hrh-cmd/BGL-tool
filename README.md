@@ -1,6 +1,6 @@
 # BGL - Business Generated Link Tool
 
-![BGL Icon](bgl_icon.svg)
+![BGL Icon](design/icon.svg)
 
 **BGL** is a powerful utility for generating and troubleshooting **Business Generated Links** for Trustpilot. It provides a modern, fast, and secure way to handle payload encryption and decryption for business integrations.
 
