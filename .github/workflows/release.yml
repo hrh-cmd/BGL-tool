@@ -10,12 +10,15 @@ jobs:
   build:
     name: Build for ${{ matrix.platform }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: macos-latest
             platform: macos
           - os: windows-latest
             platform: windows
+          - os: ubuntu-latest
+            platform: linux
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: 1
@@ -35,10 +38,20 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      # Must match the Flutter version required by the installed flet (flet.version.flutter_version).
+      # A mismatch makes `flet build` download its own SDK, which breaks on Windows.
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.41.4'
 
       - name: Build with Flet
         run: uv run flet build ${{ matrix.platform }} --yes --no-rich-output --output dist
@@ -48,6 +61,10 @@ jobs:
         run: |
           cd dist
           zip -ry ../BGL-macos.zip .
+
+      - name: Package Linux (tar.gz)
+        if: matrix.platform == 'linux'
+        run: tar -czf BGL-linux.tar.gz -C dist .
 
       - name: Package Windows (Zip)
         if: matrix.platform == 'windows'
@@ -59,7 +76,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BGL-${{ matrix.platform }}
-          path: BGL-${{ matrix.platform }}.zip
+          path: BGL-${{ matrix.platform }}.*
 
   release:
     name: Create GitHub Release
@@ -78,6 +95,7 @@ jobs:
           files: |
             BGL-macos/*.zip
             BGL-windows/*.zip
+            BGL-linux/*.tar.gz
           generate_release_notes: true
           draft: false
           prerelease: false
