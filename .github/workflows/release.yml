@@ -17,7 +17,9 @@ jobs:
             platform: macos
           - os: windows-latest
             platform: windows
-          - os: ubuntu-latest
+          # Not ubuntu-latest (26.04): its newer toolchain fails on Python 3.12's
+          # pyconfig.h with -Werror,-Wmacro-redefined. 24.04 also gives wider glibc compatibility.
+          - os: ubuntu-24.04
             platform: linux
     runs-on: ${{ matrix.os }}
     env:
